@@ -35,6 +35,7 @@ import jakarta.persistence.TypedQuery;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -95,6 +96,48 @@ public final class CBOMReadRepository extends ReadRepository<UUID, CBOMReadModel
             container.requestContext().terminate();
         }
         return List.of();
+    }
+
+    @Override
+    public @Nonnull Collection<CBOMReadModel> searchByProjectIdentifierPrefix(
+            @Nonnull String prefix, int limit) {
+        final String pattern = escapeLike(prefix.toLowerCase(Locale.ROOT)) + "%";
+        final EntityManager entityManager = CBOMReadModel.getEntityManager();
+        final ArcContainer container = Arc.container();
+        container.requestContext().activate();
+        try {
+            QuarkusTransaction.begin();
+            // latest matching scan per repository, newest first (same shape as getRecent)
+            final List<CBOMReadModel> match =
+                    entityManager
+                            .createQuery(
+                                    "SELECT DISTINCT read FROM CBOMReadModel read"
+                                            + " WHERE LOWER(read.projectIdentifier) LIKE :pattern ESCAPE '\\'"
+                                            + " AND read.createdAt = ( SELECT MAX(r.createdAt) FROM CBOMReadModel r"
+                                            + " WHERE r.repository = read.repository"
+                                            + " AND LOWER(r.projectIdentifier) LIKE :pattern ESCAPE '\\' )"
+                                            + " ORDER BY read.createdAt DESC"
+                                            + " LIMIT :limit",
+                                    CBOMReadModel.class)
+                            .setParameter("pattern", pattern)
+                            .setParameter("limit", limit)
+                            .getResultList();
+            QuarkusTransaction.commit();
+            return match;
+        } catch (Exception e) {
+            LOGGER.error(e.getMessage(), e);
+            if (QuarkusTransaction.getStatus()
+                    != 6) { // https://github.com/quarkusio/quarkus/wiki/Migration-Guide-3.22#quarkustransactionisactive-deprecated
+                QuarkusTransaction.rollback();
+            }
+        } finally {
+            container.requestContext().terminate();
+        }
+        return List.of();
+    }
+
+    private static @Nonnull String escapeLike(@Nonnull String value) {
+        return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
     @Override

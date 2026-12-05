@@ -1,5 +1,6 @@
 {
   "SCAN": "v1/scan",
   "LAST_CBOMS": "api/v1/cbom/last",
+  "SEARCH_CBOMS": "api/v1/cbom/search",
   "CHECK_POLICY": "api/v1/compliance/check"
 }

@@ -26,6 +26,7 @@ import com.ibm.usecases.database.errors.NoCBOMForProjectIdentifierFound;
 import com.ibm.usecases.database.queries.DeleteCBOMByProjectIdentifierQuery;
 import com.ibm.usecases.database.queries.GetCBOMByProjectIdentifierQuery;
 import com.ibm.usecases.database.queries.ListStoredCBOMsQuery;
+import com.ibm.usecases.database.queries.SearchStoredCBOMsQuery;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -35,6 +36,7 @@ import jakarta.ws.rs.core.Response;
 import java.util.concurrent.ExecutionException;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.jboss.resteasy.reactive.RestPath;
+import org.jboss.resteasy.reactive.RestQuery;
 
 @Path("/api/v1/cbom")
 @ApplicationScoped
@@ -61,6 +63,24 @@ public class CBOMResource {
             throws ExecutionException, InterruptedException {
         return this.queryBus
                 .send(new ListStoredCBOMsQuery(limit))
+                .thenApply(readModels -> Response.ok(readModels).build())
+                .get();
+    }
+
+    @GET
+    @Path("/search")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+            summary = "Search stored CBOMs by project identifier prefix",
+            description =
+                    "Returns the most recent CBOM per repository whose project identifier (PURL) "
+                            + "starts with the given 'prefix' (case-insensitive), newest first. "
+                            + "An empty prefix matches everything. 'limit' defaults to 100.")
+    public Response searchCBOMs(
+            @RestQuery @Nullable String prefix, @RestQuery @Nullable Integer limit)
+            throws ExecutionException, InterruptedException {
+        return this.queryBus
+                .send(new SearchStoredCBOMsQuery(prefix, limit))
                 .thenApply(readModels -> Response.ok(readModels).build())
                 .get();
     }

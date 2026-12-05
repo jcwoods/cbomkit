@@ -37,6 +37,7 @@ export const model = reactive({
   policyCheckResult: null,
   errors: [],
   lastCboms: [],
+  lastCbomsLoading: false,
 
   // METHODS
   startAgain() {
