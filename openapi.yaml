@@ -30,6 +30,33 @@ paths:
       responses:
         "200":
           description: OK
+          content:
+            application/json:
+              schema: {}
+      tags:
+      - CBOM Resource
+  /api/v1/cbom/search:
+    get:
+      summary: Search stored CBOMs by project identifier prefix
+      description: "Returns the most recent CBOM per repository whose project identifier\
+        \ (PURL) starts with the given 'prefix' (case-insensitive), newest first.\
+        \ An empty prefix matches everything. 'limit' defaults to 100."
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          format: int32
+      - name: prefix
+        in: query
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {}
       tags:
       - CBOM Resource
   /api/v1/cbom/{projectIdentifier}:
@@ -49,6 +76,9 @@ paths:
       responses:
         "200":
           description: OK
+          content:
+            application/json:
+              schema: {}
       summary: Store CBOM
       tags:
       - CBOM Resource
@@ -62,6 +92,9 @@ paths:
       responses:
         "200":
           description: OK
+          content:
+            application/json:
+              schema: {}
       summary: Get CBOM
       tags:
       - CBOM Resource
@@ -75,6 +108,9 @@ paths:
       responses:
         "200":
           description: OK
+          content:
+            application/json:
+              schema: {}
       summary: Delete CBOM
       tags:
       - CBOM Resource
@@ -96,6 +132,9 @@ paths:
       responses:
         "200":
           description: OK
+          content:
+            application/json:
+              schema: {}
       tags:
       - Compliance Resource
     post:
@@ -116,6 +155,9 @@ paths:
       responses:
         "200":
           description: OK
+          content:
+            application/json:
+              schema: {}
       tags:
       - Compliance Resource
   /api/v1/scan:
@@ -129,6 +171,9 @@ paths:
       responses:
         "200":
           description: OK
+          content:
+            application/json:
+              schema: {}
         "400":
           description: Bad Request
       summary: Scan

@@ -54,8 +54,8 @@ public interface ICBOMReadRepository extends IReadRepository<UUID, CBOMReadModel
     Collection<CBOMReadModel> getRecent(int limit);
 
     /**
-     * Returns the most recent CBOM per repository whose project identifier (PURL) starts with
-     * the given prefix (case-insensitive), newest first.
+     * Returns the most recent CBOM per repository whose project identifier (PURL) starts with the
+     * given prefix (case-insensitive), newest first.
      *
      * @param prefix leading part of the project identifier to match
      * @param limit maximum number of results
